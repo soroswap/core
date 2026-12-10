@@ -24,7 +24,7 @@
 | `scripts/`, `utils/` | TypeScript deploy, seed and manual test pipeline |
 | `api/`, `public/`, `vercel.json` | Address and token list JSON service |
 | `audits/` | OtterSec audit, 2024-02-22 |
-| `docs/modules/` | Per module living docs, index at [docs/modules/README.md](docs/modules/README.md) |
+| `docs/modules/` | Per module docs (quirks and invariants only), index at [docs/modules/README.md](docs/modules/README.md); rules in "Module docs" below |
 
 **Each contract is a standalone crate with its own `Cargo.lock`. There is no cargo workspace.** `contracts/Makefile:3` drives them in order: `token pair factory library router`.
 
@@ -77,17 +77,14 @@ Inbound:
 
 - **this repo -> Vercel address API**: `public/*.contracts.json`, `public/tokens.json` and `public/random_tokens.json` are served as an HTTP address registry for consumers outside this repo. Evidence `api/server.js:40`, `vercel.json:16`, `README.md:109`. The repo records no consumer, so which Soroswap or PaltaLabs services read it **cannot be verified from this repo**. No reference to an aggregator, SDK, API or DeFindex repo exists in this source tree.
 
-## Module Documentation Convention (MANDATORY)
+## Module docs
 
-Every module has a living doc at `docs/modules/<module>.md` (flat file, one per module). `docs/modules/README.md` is the index that routes a module's source path to its doc. These are the fast on-ramp for anyone, human or agent, touching a module.
+`docs/modules/README.md` routes each source path to one doc. Before changing a module, read only its doc, never the whole folder.
 
-**Progressive disclosure, do NOT load all docs at once.** When you are about to touch a module, open `docs/modules/README.md`, find the ONE doc matching the code you are changing, and read only that. Never pull the whole `docs/modules/` folder into context.
+A module doc holds only what the code can't tell you: quirks, invariants, footguns, and contracts with other modules. No file maps, endpoint lists, changelogs or dates; git has the history.
 
-**The workflow rule:**
-
-1. **Before modifying a module, read its `docs/modules/<module>.md` first.** It holds the file map, public functions with `file:line`, auth model, storage and TTL, errors, events, dependencies, and gotchas.
-2. **After modifying a module, update its doc in the same change.** New or removed contract functions, changed auth, new storage keys, new error codes or events, changed fee math, dependency changes: all go into the doc before the work is done. Bump the "Last verified" date.
-3. Doc claims must be verified against source and cite `file:line`. Never document something you have not confirmed exists. If you cannot verify it, write `_TBD, unverified_`.
-4. **Adding a new module?** Create its `docs/modules/<module>.md` and add a row to `docs/modules/README.md` in the same change.
-
-Docs follow a shared template: Purpose, Structure, Public surface, Key methods (`file:line`), Storage and TTL, Errors, Events, Dependencies, Gotchas and invariants, Testing.
+- Update the doc only when your change adds, changes or invalidates one of those. Rewrite the affected lines and delete what is no longer true; don't append.
+- Budget: 150 lines and 8 KB per doc. Over budget means prune before adding.
+- Never write business or private information: partner or customer names tied to commercial terms, prices, negotiated fees, deal status, people and roles, internal discussions, or who decided what and when. State the technical rule without the story ("the fee is set per partner, `fee_bps`").
+- Verify every claim against the source; anchor by symbol name, not line number.
+- A new module gets its doc and a README row in the same change.
